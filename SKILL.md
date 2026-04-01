@@ -27,15 +27,19 @@ ett realistiskt foto av en glasflaska mjölk på vit bakgrund, hög kontrast, ba
 
 ### Test-resultat: Strukturera vs Ostrukturerad
 
-| Ord | Ostrukturerad | Strukturerad | Förbättring |
-|-----|---------------|--------------|-------------|
+| Ord | Ostrukturerad | Strukturerad (FOTOGRAFI) | Förbättring |
+|-----|---------------|---------------------------|-------------|
 | mjölk | 4/5 | 5/5 | +1 |
 | soffa | 4/5 | 5/5 | +1 |
 | sked | 5/5 | 5/5 | = |
 | boll | 4/5 | 5/5 | +1 |
 | blomma | 1/5 | 5/5 | +4 |
+| fågel | illustration | 5/5 foto | +4 |
+| häst | 3D-modell | 5/5 foto | +2 |
+| banan | suddig | 5/5 skarpt foto | +4 |
+| fotboll | glowing circle | 5/5 foto | +4 |
 
-**Slutsats:** Strukturerad prompt ger 5/5 konsekvent!
+**Slutsats:** Strukturerad prompt med "FOTOGRAFI" ger 5/5 konsekvent!
 
 ## Bildkvalitet
 
