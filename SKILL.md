@@ -1,137 +1,127 @@
-# Doman Ord Kort — AI-genererade kort för språkinlärning
+---
+name: doman-ord-kort
+description: Skapa Doman-kort (flashcards) för Phoenix och andra barn. Används när Johanna ber om doman-kort, flashkort, ordkort, eller när vi ska göra kort för ett nytt ämne/ord-segment. Genererar LaTeX→PDF med duplex-utskriftsvänlig layout. Stödjer nu AI-bildgenerering.
+---
 
-## Översikt
+> **Experiment 2026-04-01:** AI-generering med MiniMax funkar för objekt/mat/möbler (5/5). För djur/blommor: använd specifika prompts eller stock-foton.
 
-Den här skillen genererar Doman-kort (Bits of Intelligence) för små barn med AI-genererade foton istället för slumpmässiga bilder från nätet.
+## AI-bildgenerering (NYTT!)
 
-## Doman-metoden
-
-Glenn Doman-metoden går ut på att visa bilder med ord för att lära barn (0-6 år) att känna igen koncept och läsa. 
-
-**Krav på bilder:**
-- Vita bakgrunder (inga distraktioner)
-- Hög kontrast och tydliga former
-- Realistiska foton (inte tecknade)
-- Ett motiv per kort
-
-## Standard-prompt (REKOMMENDERAS)
+### Standard-prompt för Doman-kort
 
 ```
 ett realistiskt foto av [ORD] på ren vit bakgrund, hög kontrast, barnvänlig, centrerad, skarp, inga shadow, inga reflektioner
 ```
 
-**Exempel:**
+### Tips för specifika ord
+
+| Typ | Exempel-prompt | Resultat |
+|-----|----------------|----------|
+| Fordon | `en röd fotboll` | ✅ 5/5 |
+| Mat | `en gul banan` | ✅ 5/5 |
+| Möbler | `en soffa` | ✅ 4-5/5 |
+| Köksredskap | `en sked` | ✅ 5/5 |
+| Färgad boll | `en röd boll` | ✅ 5/5 vs `boll` → pumice |
+| Vit blomma | `en vit blomma` | ✅ 5/5 vs `blomma` → clipart |
+
+### Regler
+- ✅ Använd **specifika adjektiv** (färg, typ)
+- ✅ Lägg till `FOTOGRAFI` för att undvika 3D-modeller
+- ❌ Undvik `leksak`, `docka`, `figurine`
+- ⚠️ För **djur**: regenerera om det blir toy/figurine
+- ⚠️ För **blommor**: använd specifik färg + `fotografi`
+
+### Workflow med AI
+
+1. **Generera 3 varianter** per ord
+2. **Välj den bästa** (foto > 3D > illustration)
+3. **Om alla blir toy/figurine** → byt till stock-foto eller specifik prompt
+4. **Spara godkända bilder** i `Foton/` mappen
+
+## Snabbstart
+
+1. **Hämta orden** — Lista orden (t.ex. kläder, djur, fordon)
+2. **Generera bilder** — AI-generera med `image_generate` verktyget (se ovan)
+3. **Verifiera bilder** — Kontrollera att varje bild är foto-kvalitet (4-5/5)
+4. **Skapa .tex** — med `../../Mallar/flashcard-package/flashcard.sty` och `../../../Foton/`
+5. **Kompilera** — `tectonic fil.tex`
+6. **Kopiera PDF** — till workspace så Johanna kan ladda ner
+
+## Mappar och sökvägar
+
 ```
-ett realistiskt foto av en glasflaska mjölk på vit bakgrund, hög kontrast, barnvänlig, centrerad, skarp, inga shadow, inga reflektioner
+upload/Material till Phoenix/
+├── Foton/                              # Originalfoton (jpg, webp, avif)
+├── Mallar/
+│   └── flashcard-package/
+│       └── flashcard.sty               # STYL mall för flashcards
+└── Doman ord/
+    └── YYYY-MM-[Kategori]/             # Output-mapp per ämne
+        └── flashcards_[kategori].tex   # LaTeX-filen
 ```
 
-### Test-resultat: Strukturera vs Ostrukturerad
+**Relative paths från `Doman ord/YYYY-MM-[Kategori]/`:**
+- Bilder: `../../../Foton/[bild].jpg`
+- Mall: `../../Mallar/flashcard-package/flashcard.sty`
 
-| Ord | Ostrukturerad | Strukturerad (FOTOGRAFI) | Förbättring |
-|-----|---------------|---------------------------|-------------|
-| mjölk | 4/5 | 5/5 | +1 |
-| soffa | 4/5 | 5/5 | +1 |
-| sked | 5/5 | 5/5 | = |
-| boll | 4/5 | 5/5 | +1 |
-| blomma | 1/5 | 5/5 | +4 |
-| fågel | illustration | 5/5 foto | +4 |
-| häst | 3D-modell | 5/5 foto | +2 |
-| banan | suddig | 5/5 skarpt foto | +4 |
-| fotboll | glowing circle | 5/5 foto | +4 |
+## Bildkonvertering
 
-**Slutsats:** Strukturerad prompt med "FOTOGRAFI" ger 5/5 konsekvent!
-
-## Bildkvalitet
-
-| Format | Kvalitet | Anmärkning |
-|--------|----------|------------|
-| Foto | 4-5/5 | ✅ Rekommenderas |
-| Clipart | 3/5 | Går an men sämre |
-
-## Integration
-
-Använd OpenClaw:s `image_generate`-verktyg för att skapa bilder:
-
-```
-image_generate(prompt="ett tydligt foto av apa, hög kontrast, vit bakgrund, barnvänlig, realistisk")
-```
-
-## Installation
+Alla bilder måste vara JPG med vit bakgrund:
 
 ```bash
-pip install Pillow reportlab
+cd upload/Material till Phoenix/Foton
+convert bild.webp -background white -flatten bild.jpg
+convert bild.avif -background white -flatten bild.jpg
 ```
 
-## Usage
+## LaTeX-mall
+
+```latex
+\documentclass[10pt,a4paper]{article}
+\usepackage{../../Mallar/flashcard-package/flashcard}
+
+\begin{document}
+
+% PAR 1: ORD1 + ORD2
+\ImageSheet{nounAlive}{../../../Foton/ord1.jpg}{nounAlive}{../../../Foton/ord2.jpg}
+\TextSheet{nounAlive}{ord1}{nounAlive}{ord2}
+
+% PAR 2: ORD3 + ORD4
+\ImageSheet{nounAlive}{../../../Foton/ord3.jpg}{nounAlive}{../../../Foton/ord4.jpg}
+\TextSheet{nounAlive}{ord3}{nounAlive}{ord4}
+
+% SISTA PARET (utan ny sida)
+\ImageSheet{nounAlive}{../../../Foton/ord5.jpg}{nounAlive}{../../../Foton/ord6.jpg}
+\TextSheetFinal{nounAlive}{ord5}{nounAlive}{ord6}
+
+\end{document}
+```
+
+### Ordregler
+- **Lowercase** — `sko` inte `SKO` eller `skor`
+- **Grundform** — singular, inte plural (`sko` inte `skor`)
+- **Par ihop bild+text** — varje par på 2 sidor (bild, text)
+
+## Kompilering
 
 ```bash
-# Generera en bild
-python doman_generator.py generate --ord "apa"
-
-# Generera från ord-lista
-python doman_generator.py generate --lista ord.txt
-
-# Skapa PDF från genererade bilder
-python doman_generator.py pdf --images ./bilder --output ./doman_kort.pdf
+cd upload/Material till Phoenix/Doman ord/YYYY-MM-[Kategori]
+tectonic flashcards_[kategori].tex --keep-intermediates
 ```
 
-## Kommandon
+## Output
 
-- `generate` — Genererar prompts för AI-bildgenerering
-- `pdf` — Skapar PDF med kort (A4-format, 3 kort per rad)
+Kopiera PDF till workspace:
+```bash
+cp flashcards_[kategori].pdf /home/node/.openclaw/workspace/
+```
 
-## TODO
+## Word Classes (för framtida behov)
 
-- [x] Skapa Python-script för batch-generering (`doman_generator.py`)
-- [x] Generera 16 test-bilder för vanliga ord
-- [x] Bygg PDF-export med kort-storlek (A4)
-- [ ] Testa PDF-scriptet (behöver Pillow/ReportLab)
-- [ ] Lägg till stöd för svenska och engelska ordlistor
+| Klass | Färg | Ikon |
+|-------|------|------|
+| `nounAlive` | Röd #E63946 | Kvadrat |
+| `nounObject` | Dark red #A4161A | Cirkel |
+| `verb` | Blå #5BC0EB | Triangel |
 
-## Genererade bilder (test-set)
-
-| Ord | Fil | Kvalitet | Foto? |
-|-----|-----|----------|-------|
-| apa | apa.png | 4/5 | ✅ |
-| äpple | apple.png | 4/5 | ✅ |
-| banan | banan.png | 4/5 | ✅ |
-| bil | bil.png | 5/5 | ✅ |
-| boll | boll.png | 4/5 | ✅ |
-| fisk | fisk.png | 4/5 | ✅ |
-| fågel | fågel.png | 4/5 | ⚠️ 3D-modell |
-| hund | hund.png | 4/5 | ✅ |
-| hus | hus.png | 5/5 | ✅ |
-| häst | häst.png | 3/5 | ⚠️ Plasthinka |
-| katt | katt.png | 5/5 | ✅ |
-| mjölk | mjolk.png | 4/5 | ✅ |
-| måne | måne.png | 4/5 | ✅ |
-| sked | sked.png | 5/5 | ✅ |
-| sko | sko.png | 4/5 | ✅ |
-| soffa | soffa.png | 4/5 | ⚠️ 3D-render |
-| sol | sol.png | 4/5 | ✅ |
-| vatten | vatten.png | 4/5 | ✅ |
-| blomma | blomma.png | 1/5 | ❌ Illustration |
-
-### Viktig insikt: Prompt-matching är INTE 100%
-
-AI-bildgenerering garanterar INTE att rätt motiv genereras. Exempel:
-- "blomma" → blev illustration istället för foto
-- "fågel" → blev 3D-modell istället för foto
-- "mjölk" → kan generera fel motiv
-
-**Lösningar:**
-1. **Manuell verifiering** — kontrollera varje bild efter generering
-2. **Specifika prompts** — "en gul banan på vit bakgrund" istället för bara "banan"
-3. **Multipla generationer** — generera 2-3 varianter och välj den bästa
-
-## Prompt-experiment
-- "FOTOGRAFI" i prompten hjälpte INTE för djur
-- Djurbilder blir nästan alltid leksaker/figurer
-- Konkreta objekt (sked, bil, boll) funkar bäst
-
-## Rekommendation: Hybrid-strategi
-- AI-generering för vardagliga objekt (kläder, husgeråd, mat)
-- Stock-foton för djur (om realism krävs)
-- För Doman: "ikonisk" stil kan vara OK om det är tydligt
-- **Alltid verifiera bilder manuellt före användning!**
-
+Använd `nounAlive` för alla substantiv just nu.
